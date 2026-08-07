@@ -1,69 +1,166 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
 
-export default function Home() {
+import React, { useCallback, useEffect, useState } from 'react';
+import { SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { Navbar } from '../components/public/Navbar';
+import { Footer } from '../components/public/Footer';
+import { SearchBar } from '../components/public/SearchBar';
+import { FilterBar } from '../components/public/FilterBar';
+import { PostCard } from '../components/public/PostCard';
+import { Skeleton } from '../components/ui/Skeleton';
+import { api } from '../lib/api';
+import { Category, Post, Tag } from '../types';
+import styles from './page.module.css';
+
+export default function HomePage() {
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
+  const [selectedTag, setSelectedTag] = useState<string | undefined>();
+  const [searchResetKey, setSearchResetKey] = useState(0);
+
+  const activeCategory = categories.find((category) => category.slug === selectedCategory);
+  const activeTag = tags.find((tag) => tag.slug === selectedTag);
+  const hasFilters = Boolean(search || selectedCategory || selectedTag);
+
+  const clearFilters = useCallback(() => {
+    setSearch('');
+    setSelectedCategory(undefined);
+    setSelectedTag(undefined);
+    setSearchResetKey((key) => key + 1);
+  }, []);
+
+  useEffect(() => {
+    async function loadTaxonomies() {
+      const [categoriesResponse, tagsResponse] = await Promise.all([
+        api.getCategories().catch(() => ({ categories: [] })),
+        api.getTags().catch(() => ({ tags: [] })),
+      ]);
+      setCategories(categoriesResponse.categories || []);
+      setTags(tagsResponse.tags || []);
+    }
+
+    loadTaxonomies();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPosts() {
+      setLoading(true);
+      try {
+        const response = await api.getPublicPosts({
+          q: search || undefined,
+          category: selectedCategory,
+          tag: selectedTag,
+        });
+        if (!cancelled) setPosts(response.posts || []);
+      } catch (error) {
+        console.error('Error cargando publicaciones:', error);
+        if (!cancelled) setPosts([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadPosts();
+    return () => {
+      cancelled = true;
+    };
+  }, [search, selectedCategory, selectedTag]);
+
   return (
     <div className={styles.page}>
+      <Navbar />
+
       <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
+        {/* Header Hero compacto y elegante */}
+        <section className={styles.heroSection}>
+          <h1 className={styles.heroTitle}>
+            Descubre proyectos y <br />
+            <span className={styles.heroHighlight}>herramientas geniales</span>
           </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          <p className={styles.heroSubtitle}>
+            Una colección cuidadosamente seleccionada de repositorios, aplicaciones web y recursos para desarrolladores y creadores.
           </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+
+          <div className={styles.searchContainer}>
+            <SearchBar key={searchResetKey} value={search} onChange={setSearch} placeholder="Buscar por nombre, autor, tecnología..." />
+          </div>
+        </section>
+
+        {/* Sección de Filtros y Colección */}
+        <section className={styles.catalog}>
+          <div className={styles.catalogHeader}>
+            <div className={styles.filterTitle}>
+              <SlidersHorizontal size={16} />
+              <span>Filtrar colección</span>
+            </div>
+            <span className={styles.resultLabel}>
+              {loading ? 'Actualizando...' : `${posts.length} ${posts.length === 1 ? 'resultado' : 'resultados'}`}
+            </span>
+          </div>
+
+          <div className={styles.filterDock}>
+            <FilterBar
+              categories={categories}
+              tags={tags}
+              selectedCategory={selectedCategory}
+              selectedTag={selectedTag}
+              onSelectCategory={setSelectedCategory}
+              onSelectTag={setSelectedTag}
             />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          </div>
+
+          {hasFilters && (
+            <div className={styles.activeFilters}>
+              {search && <span className="x-pill active">“{search}”</span>}
+              {activeCategory && <span className="x-pill active">{activeCategory.name}</span>}
+              {activeTag && <span className="x-pill active">#{activeTag.name}</span>}
+              <button type="button" className={styles.clearButton} onClick={clearFilters}>
+                <X size={14} /> Limpiar filtros
+              </button>
+            </div>
+          )}
+
+          {/* Grid de Publicaciones */}
+          {loading ? (
+            <div className={styles.grid}>
+              {[1, 2, 3, 4, 5, 6].map((item) => (
+                <div className={styles.skeletonCard} key={item}>
+                  <Skeleton height="150px" borderRadius="12px" />
+                  <Skeleton width="35%" height="12px" />
+                  <Skeleton width="80%" height="22px" />
+                  <Skeleton width="100%" height="14px" />
+                </div>
+              ))}
+            </div>
+          ) : posts.length > 0 ? (
+            <div className={styles.grid}>
+              {posts.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <span className="empty-state__icon"><SearchX size={26} /></span>
+              <h3 className="empty-state__title">No se encontraron proyectos</h3>
+              <p className="empty-state__copy">Prueba buscando con otros términos o limpia los filtros seleccionados.</p>
+              {hasFilters && (
+                <button type="button" className="results-bar__clear" onClick={clearFilters}>
+                  Limpiar filtros
+                </button>
+              )}
+            </div>
+          )}
+        </section>
       </main>
+
+      <Footer />
     </div>
   );
 }
