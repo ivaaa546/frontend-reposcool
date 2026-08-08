@@ -45,24 +45,24 @@ export const MetadataImporter: React.FC<MetadataImporterProps> = ({ onMetadataFe
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
         <Sparkles size={18} color="#818cf8" />
         <h4 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-main)' }}>
-          Importador Inteligente de Enlaces (X/Twitter o Web)
+          Importador de Imagen y Fuente (X/Twitter, Reddit o Web)
         </h4>
       </div>
       <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '14px' }}>
-        Pega la URL de X (Twitter) o sitio web para autocompletar título, descripción, autor e imagen.
+        Pega la URL de la fuente para extraer automáticamente la imagen previa y asignar el enlace a la fuente.
       </p>
 
       <form onSubmit={handleFetch} style={{ display: 'flex', gap: '8px' }}>
         <div style={{ flexGrow: 1 }}>
           <Input
-            placeholder="https://x.com/autor/status/... o https://ejemplo.com"
+            placeholder="https://x.com/... o https://reddit.com/r/..."
             value={url}
             onChange={(e) => setUrl(e.target.value)}
           />
         </div>
         <Button type="submit" variant="primary" isLoading={loading}>
           <Link2 size={16} />
-          <span>Importar Datos</span>
+          <span>Obtener Imagen</span>
         </Button>
       </form>
 

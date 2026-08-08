@@ -21,6 +21,7 @@ export interface Post {
   slug: string;
   description: string;
   url: string;
+  sourceUrl?: string | null;
   author: string;
   language: string;
   status: PostStatus;
@@ -47,8 +48,23 @@ export interface Admin {
 
 export interface FetchMetadataResponse {
   url: string;
+  sourceUrl?: string;
   title?: string;
   description?: string;
   imageUrl?: string;
   author?: string;
 }
+
+export interface SuggestCategoryResponse {
+  suggestedCategoryId: string | null;
+  suggestedCategoryName: string | null;
+  suggestedNewCategoryName?: string | null;
+  confidence: number;
+  reasoning: string;
+}
+
+export interface GenerateImageResponse {
+  imageUrl: string;
+  mimeType: string;
+}
+

@@ -115,9 +115,23 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
               rel="noopener noreferrer"
               className="post-card__primary"
             >
-              <span>Abrir</span>
+              <span>Abrir Proyecto</span>
               <ExternalLink size={13} />
             </a>
+
+            {post.sourceUrl && (
+              <a
+                href={post.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="post-card__share"
+                style={{ textDecoration: 'none', color: '#a0a0a0', fontSize: '0.78rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                title="Ver fuente original (X, Reddit, etc.)"
+              >
+                <span>Fuente</span>
+                <ExternalLink size={12} />
+              </a>
+            )}
 
             <button
               type="button"
@@ -208,7 +222,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
           </div>
 
           {/* Botones de acción */}
-          <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+          <div style={{ display: 'flex', gap: '12px', marginTop: '8px', flexWrap: 'wrap' }}>
             <a
               href={post.url}
               target="_blank"
@@ -228,9 +242,34 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
                 textDecoration: 'none',
               }}
             >
-              <span>Visitar Proyecto Original</span>
+              <span>Ir al Proyecto</span>
               <ExternalLink size={16} />
             </a>
+
+            {post.sourceUrl && (
+              <a
+                href={post.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  padding: '12px 18px',
+                  borderRadius: 'var(--radius-full)',
+                  background: 'rgba(255,255,255,0.08)',
+                  border: '1px solid #2f3336',
+                  color: '#e7e9ea',
+                  fontWeight: 600,
+                  fontSize: '0.88rem',
+                  textDecoration: 'none',
+                }}
+              >
+                <span>Ver Fuente (X/Reddit)</span>
+                <ExternalLink size={14} />
+              </a>
+            )}
 
             <button
               type="button"
