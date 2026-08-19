@@ -41,8 +41,8 @@ export default function EditPostPage() {
   const [proposedNewCategoryName, setProposedNewCategoryName] = useState<string | null>(null);
   const [isCreatingCategory, setIsCreatingCategory] = useState(false);
 
-  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
-  const [aiImageGenerated, setAiImageGenerated] = useState(false);
+  const [isExtractingImage, setIsExtractingImage] = useState(false);
+  const [extractedImage, setExtractedImage] = useState(false);
 
   useEffect(() => {
     async function loadData() {
@@ -126,20 +126,23 @@ export default function EditPostPage() {
     }
   };
 
-  const handleGenerateImage = async () => {
-    if (!description || description.trim().length < 5) return;
-    setIsGeneratingImage(true);
+  const handleExtractImage = async () => {
+    if (!url.trim()) return;
+    setIsExtractingImage(true);
+    setError(null);
     try {
-      const res = await api.generateImage(description.trim());
-      if (res.imageUrl) {
-        setImageUrl(res.imageUrl);
-        setImageOption('custom');
-        setAiImageGenerated(true);
+      const data = await api.fetchMetadata(url.trim());
+      if (!data.imageUrl) {
+        setError('El repositorio no publica una imagen de vista previa. Puedes pegar una URL manualmente.');
+        return;
       }
-    } catch (err) {
-      console.error('Error generando imagen:', err);
+      setImageUrl(data.imageUrl);
+      setImageOption('custom');
+      setExtractedImage(true);
+    } catch (err: any) {
+      setError(err.message || 'No se pudo extraer la imagen del repositorio.');
     } finally {
-      setIsGeneratingImage(false);
+      setIsExtractingImage(false);
     }
   };
 
@@ -235,7 +238,7 @@ export default function EditPostPage() {
             <label style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-muted)' }}>
               Descripción corta *
             </label>
-            {description.length >= 10 && (
+            {url.trim() && (
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button
                   type="button"
@@ -258,26 +261,6 @@ export default function EditPostPage() {
                   <span>{isSuggestingCategory ? 'Analizando...' : 'Sugerir categoría con IA'}</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleGenerateImage}
-                  disabled={isGeneratingImage}
-                  style={{
-                    fontSize: '0.75rem',
-                    color: '#38bdf8',
-                    background: 'rgba(56, 189, 248, 0.1)',
-                    border: '1px solid rgba(56, 189, 248, 0.3)',
-                    padding: '2px 8px',
-                    borderRadius: 'var(--radius-full)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                  }}
-                >
-                  <Sparkles size={12} />
-                  <span>{isGeneratingImage ? 'Generando...' : 'Generar imagen IA'}</span>
-                </button>
               </div>
             )}
           </div>
@@ -388,8 +371,8 @@ export default function EditPostPage() {
             {description.length >= 10 && (
               <button
                 type="button"
-                onClick={handleGenerateImage}
-                disabled={isGeneratingImage}
+                onClick={handleExtractImage}
+                disabled={isExtractingImage}
                 style={{
                   fontSize: '0.8rem',
                   color: '#38bdf8',
@@ -404,7 +387,7 @@ export default function EditPostPage() {
                 }}
               >
                 <Sparkles size={14} />
-                <span>{isGeneratingImage ? 'Generando Imagen IA...' : 'Generar Imagen Minimalista IA'}</span>
+                <span>{isExtractingImage ? 'Extrayendo imagen...' : 'Extraer imagen del repositorio'}</span>
               </button>
             )}
           </div>
@@ -440,7 +423,7 @@ export default function EditPostPage() {
                 checked={imageOption === 'custom'}
                 onChange={() => setImageOption('custom')}
               />
-              Imagen Personalizada / IA
+              Imagen personalizada
             </label>
           </div>
 
@@ -476,10 +459,10 @@ export default function EditPostPage() {
                   </div>
 
                   <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-                    <span style={{ fontSize: '0.75rem', color: aiImageGenerated ? '#38bdf8' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {aiImageGenerated ? (
+                    <span style={{ fontSize: '0.75rem', color: extractedImage ? '#38bdf8' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      {extractedImage ? (
                         <>
-                          <CheckCircle size={12} color="#38bdf8" /> Imagen minimalista generada por IA
+                          <CheckCircle size={12} color="#38bdf8" /> Imagen extraída del repositorio
                         </>
                       ) : (
                         'Imagen previsualizada'
@@ -489,8 +472,8 @@ export default function EditPostPage() {
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button
                         type="button"
-                        onClick={handleGenerateImage}
-                        disabled={isGeneratingImage}
+                        onClick={handleExtractImage}
+                        disabled={isExtractingImage}
                         style={{
                           fontSize: '0.75rem',
                           color: '#818cf8',
@@ -505,7 +488,7 @@ export default function EditPostPage() {
                         }}
                       >
                         <RefreshCw size={12} />
-                        <span>Rehacer IA</span>
+                        <span>Actualizar imagen</span>
                       </button>
 
                       <button
@@ -513,7 +496,7 @@ export default function EditPostPage() {
                         onClick={() => {
                           setImageUrl('');
                           setImageOption('none');
-                          setAiImageGenerated(false);
+                          setExtractedImage(false);
                         }}
                         style={{
                           fontSize: '0.75rem',
@@ -563,7 +546,7 @@ export default function EditPostPage() {
                 }}
               >
                 <Sparkles size={12} />
-                <span>{isSuggestingCategory ? 'Analizando...' : '✨ Sugerir con IA'}</span>
+                <span>{isSuggestingCategory ? 'Analizando...' : 'Sugerir con IA'}</span>
               </button>
             )}
           </div>

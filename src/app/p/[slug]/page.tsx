@@ -66,7 +66,13 @@ export default function PostDetailPage() {
                 <span><Globe size={14} /> {post.language.toUpperCase()}</span>
                 <span><Calendar size={14} /> {new Date(post.createdAt).toLocaleDateString()}</span>
               </div>
-              <p className="detail-card__description">{post.description}</p>
+              <div className="detail-card__description">
+                {post.description.split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => (
+                  <p key={index} style={{ margin: index === 0 ? 0 : '1em 0 0' }}>
+                    {paragraph.trim()}
+                  </p>
+                ))}
+              </div>
               <div className="detail-card__actions">
                 <a href={post.url} target="_blank" rel="noopener noreferrer"><Button size="lg"><span>Visitar proyecto</span><ExternalLink size={17} /></Button></a>
                 <Button size="lg" variant="secondary" onClick={() => setIsShareOpen(true)}><Share2 size={17} /><span>Compartir</span></Button>

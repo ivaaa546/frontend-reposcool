@@ -38,8 +38,8 @@ export default function NewPostPage() {
   const [proposedNewCategoryName, setProposedNewCategoryName] = useState<string | null>(null);
   const [isCreatingCategory, setIsCreatingCategory] = useState(false);
 
-  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
-  const [aiImageGenerated, setAiImageGenerated] = useState(false);
+  const [isExtractingImage, setIsExtractingImage] = useState(false);
+  const [extractedImage, setExtractedImage] = useState(false);
 
   useEffect(() => {
     async function loadTaxonomies() {
@@ -106,39 +106,44 @@ export default function NewPostPage() {
     }
   };
 
-  // Función para generar imagen minimalista con IA (SOLO cuando el usuario hace clic manualmente)
-  const handleGenerateImage = async () => {
-    if (!description || description.trim().length < 5) return;
+  const handleExtractImage = async () => {
+    if (!url.trim()) return;
 
-    setIsGeneratingImage(true);
-
+    setIsExtractingImage(true);
+    setError(null);
     try {
-      const res = await api.generateImage(description.trim());
-      if (res.imageUrl) {
-        setImageUrl(res.imageUrl);
-        setImageOption('custom');
-        setAiImageGenerated(true);
+      const data = await api.fetchMetadata(url.trim());
+      if (!data.imageUrl) {
+        setError('El repositorio no publica una imagen de vista previa. Puedes pegar una URL manualmente.');
+        return;
       }
+      setImageUrl(data.imageUrl);
+      setImageOption('custom');
+      setExtractedImage(true);
     } catch (err: any) {
-      console.error('Error generando imagen con IA:', err);
+      setError(err.message || 'No se pudo extraer la imagen del repositorio.');
     } finally {
-      setIsGeneratingImage(false);
+      setIsExtractingImage(false);
     }
   };
 
   // Handler al recibir metadatos automáticos: asigna fuente/imagen previa y sugiere ÚNICAMENTE la categoría
+  // Handler al recibir metadatos automáticos: asigna fuente e imagen previa
   const handleMetadataFetched = (data: FetchMetadataResponse) => {
     if (data.sourceUrl) setSourceUrl(data.sourceUrl);
 
     if (data.imageUrl) {
       setImageUrl(data.imageUrl);
       setImageOption('custom');
-      setAiImageGenerated(false);
+      setExtractedImage(true);
     }
+  };
 
-    // Sugiere SOLO la categoría por IA si hay descripción disponible (sin generar imagen)
-    if (data.description) {
-      handleSuggestCategory(data.description);
+  // Handler al actualizar la descripción desde el panel Antes vs Después
+  const handleDescriptionUpdate = (newDesc: string) => {
+    setDescription(newDesc);
+    if (newDesc.trim().length >= 10) {
+      handleSuggestCategory(newDesc);
     }
   };
 
@@ -202,8 +207,12 @@ export default function NewPostPage() {
         <h1 style={{ fontSize: '1.8rem', fontWeight: 800 }}>Nueva Publicación</h1>
       </div>
 
-      {/* Importador automático */}
-      <MetadataImporter onMetadataFetched={handleMetadataFetched} />
+      {/* Importador automático con Antes vs Después */}
+      <MetadataImporter
+        onMetadataFetched={handleMetadataFetched}
+        onDescriptionChange={handleDescriptionUpdate}
+        currentDescription={description}
+      />
 
       {error && (
         <div
@@ -235,7 +244,7 @@ export default function NewPostPage() {
             <label style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-muted)' }}>
               Descripción corta *
             </label>
-            {description.length >= 10 && (
+            {url.trim() && (
               <button
                 type="button"
                 onClick={() => handleSuggestCategory()}
@@ -366,8 +375,8 @@ export default function NewPostPage() {
             {description.length >= 10 && (
               <button
                 type="button"
-                onClick={handleGenerateImage}
-                disabled={isGeneratingImage}
+                onClick={handleExtractImage}
+                disabled={isExtractingImage}
                 style={{
                   fontSize: '0.8rem',
                   color: '#38bdf8',
@@ -382,7 +391,7 @@ export default function NewPostPage() {
                 }}
               >
                 <Sparkles size={14} />
-                <span>{isGeneratingImage ? 'Generando Imagen IA...' : 'Generar Imagen Minimalista IA'}</span>
+                <span>{isExtractingImage ? 'Extrayendo imagen...' : 'Extraer imagen del repositorio'}</span>
               </button>
             )}
           </div>
@@ -418,11 +427,11 @@ export default function NewPostPage() {
                 checked={imageOption === 'custom'}
                 onChange={() => setImageOption('custom')}
               />
-              Imagen Personalizada / IA
+              Imagen personalizada
             </label>
           </div>
 
-          {/* Vista previa de imagen personalizada / IA */}
+          {/* Vista previa de imagen personalizada */}
           {imageOption === 'custom' && (
             <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <Input
@@ -455,10 +464,10 @@ export default function NewPostPage() {
                   </div>
 
                   <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-                    <span style={{ fontSize: '0.75rem', color: aiImageGenerated ? '#38bdf8' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {aiImageGenerated ? (
+                    <span style={{ fontSize: '0.75rem', color: extractedImage ? '#38bdf8' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      {extractedImage ? (
                         <>
-                          <CheckCircle size={12} color="#38bdf8" /> Imagen minimalista generada por IA
+                          <CheckCircle size={12} color="#38bdf8" /> Imagen extraída del repositorio
                         </>
                       ) : (
                         'Imagen previsualizada'
@@ -468,8 +477,8 @@ export default function NewPostPage() {
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button
                         type="button"
-                        onClick={handleGenerateImage}
-                        disabled={isGeneratingImage}
+                        onClick={handleExtractImage}
+                        disabled={isExtractingImage}
                         style={{
                           fontSize: '0.75rem',
                           color: '#818cf8',
@@ -484,7 +493,7 @@ export default function NewPostPage() {
                         }}
                       >
                         <RefreshCw size={12} />
-                        <span>Rehacer IA</span>
+                        <span>Actualizar imagen</span>
                       </button>
 
                       <button
@@ -492,7 +501,7 @@ export default function NewPostPage() {
                         onClick={() => {
                           setImageUrl('');
                           setImageOption('none');
-                          setAiImageGenerated(false);
+                          setExtractedImage(false);
                         }}
                         style={{
                           fontSize: '0.75rem',
@@ -542,7 +551,7 @@ export default function NewPostPage() {
                 }}
               >
                 <Sparkles size={12} />
-                <span>{isSuggestingCategory ? 'Analizando...' : '✨ Sugerir con IA'}</span>
+                <span>{isSuggestingCategory ? 'Analizando...' : 'Sugerir con IA'}</span>
               </button>
             )}
           </div>

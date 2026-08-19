@@ -51,6 +51,7 @@ export interface FetchMetadataResponse {
   sourceUrl?: string;
   title?: string;
   description?: string;
+  originalText?: string;
   imageUrl?: string;
   author?: string;
 }
@@ -63,8 +64,7 @@ export interface SuggestCategoryResponse {
   reasoning: string;
 }
 
-export interface GenerateImageResponse {
-  imageUrl: string;
-  mimeType: string;
+export interface ParaphraseResponse {
+  paraphrasedText: string;
 }
 

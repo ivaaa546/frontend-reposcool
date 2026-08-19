@@ -54,7 +54,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
 
           {/* Descripción acotada */}
           <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <p className="post-card__description" style={{ color: '#d7d7d7' }}>
+            <p className="post-card__description" style={{ color: '#d7d7d7', whiteSpace: 'pre-line' }}>
               {post.description}
             </p>
 
@@ -191,8 +191,12 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
           </div>
 
           {/* Descripción Completa */}
-          <div style={{ fontSize: '0.98rem', lineHeight: 1.7, color: '#e7e9ea', whiteSpace: 'pre-wrap' }}>
-            {post.description}
+          <div style={{ fontSize: '0.98rem', lineHeight: 1.7, color: '#e7e9ea' }}>
+            {post.description.split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => (
+              <p key={index} style={{ margin: index === 0 ? 0 : '1em 0 0' }}>
+                {paragraph.trim()}
+              </p>
+            ))}
           </div>
 
           {/* Metadatos detallados */}
