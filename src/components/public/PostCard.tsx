@@ -270,7 +270,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
                   textDecoration: 'none',
                 }}
               >
-                <span>Ver Fuente (X/Reddit)</span>
+                <span>Ver Fuente</span>
                 <ExternalLink size={14} />
               </a>
             )}
