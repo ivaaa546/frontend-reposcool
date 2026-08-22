@@ -1,9 +1,15 @@
 import { Post, PostsResponse, Category, Tag, Admin, FetchMetadataResponse, SuggestCategoryResponse, ParaphraseResponse } from '../types';
 
-const API_BASE_URL =
-  typeof window !== 'undefined'
-    ? '/api/v1'
-    : 'http://localhost:3000/api/v1';
+const getApiBaseUrl = () => {
+  if (typeof window !== 'undefined') {
+    return '/api/v1';
+  }
+  const rawUrl = process.env.BACKEND_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+  const cleanUrl = rawUrl.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
+  return `${cleanUrl}/api/v1`;
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 async function fetcher<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
