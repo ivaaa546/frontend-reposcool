@@ -1,7 +1,8 @@
 import React from 'react';
+import { Loader2 } from 'lucide-react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'glass' | 'danger';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'glass' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
 }
@@ -13,6 +14,7 @@ export const Button: React.FC<ButtonProps> = ({
   isLoading = false,
   disabled,
   style,
+  className,
   ...props
 }) => {
   const baseStyle: React.CSSProperties = {
@@ -20,48 +22,63 @@ export const Button: React.FC<ButtonProps> = ({
     alignItems: 'center',
     justifyContent: 'center',
     gap: '8px',
-    borderRadius: 'var(--radius-full)',
-    fontWeight: 700,
+    borderRadius: 'var(--radius-sm)',
+    fontWeight: 600,
     cursor: disabled || isLoading ? 'not-allowed' : 'pointer',
-    opacity: disabled || isLoading ? 0.5 : 1,
+    opacity: disabled || isLoading ? 0.55 : 1,
     transition: 'all var(--transition-fast)',
-    border: 'none',
+    border: '1px solid transparent',
     outline: 'none',
     fontFamily: 'var(--font-sans)',
     letterSpacing: '-0.01em',
     whiteSpace: 'nowrap' as const,
+    userSelect: 'none',
   };
 
   const sizes = {
-    sm: { padding: '6px 14px', fontSize: '0.82rem' },
-    md: { padding: '10px 20px', fontSize: '0.9rem' },
-    lg: { padding: '13px 26px', fontSize: '1rem' },
+    sm: { padding: '6px 12px', fontSize: '0.82rem', borderRadius: 'var(--radius-xs)' },
+    md: { padding: '9px 18px', fontSize: '0.88rem', borderRadius: 'var(--radius-sm)' },
+    lg: { padding: '12px 24px', fontSize: '0.96rem', borderRadius: 'var(--radius-md)' },
   };
 
   const variants: Record<string, React.CSSProperties> = {
     primary: {
       background: 'var(--accent-primary)',
-      color: '#000000',
+      color: 'var(--accent-fg)',
+      borderColor: 'transparent',
+      boxShadow: '0 2px 8px rgba(245, 158, 11, 0.25)',
+      fontWeight: 700,
     },
     secondary: {
+      background: 'var(--bg-surface)',
+      color: 'var(--text-main)',
+      borderColor: 'var(--border-subtle)',
+    },
+    outline: {
       background: 'transparent',
       color: 'var(--text-main)',
-      border: '1px solid var(--border-glass)',
+      borderColor: 'var(--border-medium)',
+    },
+    ghost: {
+      background: 'transparent',
+      color: 'var(--text-muted)',
+      borderColor: 'transparent',
     },
     glass: {
-      background: 'rgba(255, 255, 255, 0.06)',
+      background: 'var(--bg-surface)',
       color: 'var(--text-main)',
-      border: '1px solid var(--border-glass)',
+      borderColor: 'var(--border-subtle)',
     },
     danger: {
-      background: 'rgba(255, 255, 255, 0.06)',
-      color: '#ffffff',
-      border: '1px solid rgba(255, 255, 255, 0.2)',
+      background: 'rgba(239, 68, 68, 0.12)',
+      color: '#ef4444',
+      borderColor: 'rgba(239, 68, 68, 0.28)',
     },
   };
 
   return (
     <button
+      className={className}
       style={{
         ...baseStyle,
         ...sizes[size],
@@ -71,11 +88,8 @@ export const Button: React.FC<ButtonProps> = ({
       disabled={disabled || isLoading}
       {...props}
     >
-      {isLoading ? (
-        <span style={{ opacity: 0.7 }}>Procesando...</span>
-      ) : (
-        children
-      )}
+      {isLoading && <Loader2 size={16} className="animate-spin" />}
+      {children}
     </button>
   );
 };

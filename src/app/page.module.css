@@ -1,72 +1,112 @@
 .page {
   min-height: 100vh;
-  background: #000000;
+  background-color: var(--bg-canvas);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
 }
 
 .main {
-  width: min(1200px, calc(100% - 48px));
+  width: min(1240px, calc(100% - 48px));
   margin: 0 auto;
-  padding: 40px 0 80px;
+  padding: 48px 0 80px;
+  flex: 1;
 }
 
 /* ────────────────────────────────────────
-   Hero Section Compacto y Elegante
+   Hero Section (Atelier Specimen)
 ──────────────────────────────────────── */
 .heroSection {
-  text-align: center;
-  padding: 32px 0 40px;
-  border-bottom: 1px solid #2f3336;
-  margin-bottom: 32px;
+  padding: 24px 0 44px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.heroBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 14px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #e7e9ea;
-  font-size: 0.82rem;
-  font-weight: 600;
-  margin-bottom: 18px;
+.heroHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.heroContent {
+  max-width: 760px;
 }
 
 .heroTitle {
-  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-size: clamp(2.2rem, 4.8vw, 3.8rem);
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.04em;
-  color: #ffffff;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--text-main);
   margin-bottom: 14px;
 }
 
 .heroHighlight {
-  color: #e7e9ea;
-  opacity: 0.85;
+  color: var(--accent-secondary);
 }
 
 .heroSubtitle {
-  max-width: 580px;
-  margin: 0 auto 28px;
-  color: #71767b;
-  font-size: 0.98rem;
+  color: var(--text-muted);
+  font-size: 1.05rem;
   line-height: 1.6;
+  max-width: 620px;
+}
+
+.heroDocket {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  align-self: flex-start;
+}
+
+.heroDocketItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.heroDocketLabel {
+  color: var(--text-dim);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.heroDocketValue {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.heroDocketDivider {
+  width: 1px;
+  height: 24px;
+  background: var(--border-subtle);
 }
 
 .searchContainer {
-  max-width: 600px;
-  margin: 0 auto;
+  max-width: 720px;
+  width: 100%;
+  margin-top: 8px;
 }
 
 /* ────────────────────────────────────────
-   Sección Catálogo
+   Catalog Navigation & Filters
 ──────────────────────────────────────── */
 .catalog {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .catalogHeader {
@@ -77,25 +117,27 @@
   padding-bottom: 12px;
 }
 
-.filterTitle {
+.catalogLabel {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #e7e9ea;
-  font-size: 0.9rem;
-  font-weight: 700;
 }
 
 .resultLabel {
-  color: #71767b;
-  font-size: 0.82rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  font-size: 0.78rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .filterDock {
-  padding-bottom: 8px;
+  padding-bottom: 4px;
 }
 
 .activeFilters {
@@ -103,57 +145,80 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 4px 0 12px;
+  padding: 6px 0 14px;
+}
+
+.activeFilterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-accent-subtle);
+  border: 1px solid var(--accent-primary);
+  color: var(--accent-secondary);
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
 }
 
 .clearButton {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 12px;
-  border: 1px solid #2f3336;
-  border-radius: 9999px;
-  background: transparent;
-  color: #71767b;
+  padding: 5px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  color: var(--text-muted);
   cursor: pointer;
-  font-size: 0.8rem;
-  font-weight: 600;
-  transition: all 0.15s ease;
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  transition: all var(--transition-fast);
 }
 
 .clearButton:hover {
-  color: #ffffff;
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  border-color: var(--border-medium);
+  background: var(--bg-surface-hover);
 }
 
 /* ────────────────────────────────────────
-   Grid de Tarjetas
+   Grid of PostCards
 ──────────────────────────────────────── */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 22px;
 }
 
 .skeletonCard {
-  min-height: 300px;
-  padding: 16px;
-  background: #0f0f0f;
-  border: 1px solid #2f3336;
-  border-radius: 16px;
+  min-height: 320px;
+  padding: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+}
+
+@media (max-width: 860px) {
+  .heroHeader {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .heroDocket {
+    align-self: flex-start;
+  }
 }
 
 @media (max-width: 640px) {
   .main {
-    width: min(100% - 32px, 1200px);
-    padding: 24px 0 60px;
+    width: min(100% - 32px, 1240px);
+    padding: 24px 0 64px;
   }
   .heroTitle {
-    font-size: 2rem;
+    font-size: 2.1rem;
   }
   .grid {
     grid-template-columns: 1fr;

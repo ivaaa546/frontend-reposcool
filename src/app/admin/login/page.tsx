@@ -46,7 +46,10 @@ export default function AdminLoginPage() {
           <form onSubmit={handleSubmit} className="form-stack">
             <Input label="Correo electrónico" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
             <Input label="Contraseña" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-            <Button type="submit" size="lg" isLoading={loading}>Entrar <ArrowUpRight size={16} /></Button>
+            <Button type="submit" size="lg" isLoading={loading} style={{ width: '100%', marginTop: '6px' }}>
+              <span>Entrar</span>
+              <ArrowUpRight size={16} />
+            </Button>
           </form>
           <Link href="/" className="back-link" style={{ marginTop: '28px' }}><ArrowLeft size={14} /> Volver al directorio</Link>
         </section>

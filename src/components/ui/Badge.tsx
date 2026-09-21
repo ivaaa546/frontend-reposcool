@@ -15,24 +15,26 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   const styles: Record<string, React.CSSProperties> = {
     primary: {
-      background: 'rgba(255, 255, 255, 0.08)',
-      color: '#e7e9ea',
-      border: '1px solid rgba(255, 255, 255, 0.18)',
+      background: 'var(--bg-elevated)',
+      color: 'var(--text-main)',
+      border: '1px solid var(--border-subtle)',
     },
     secondary: {
-      background: isActive ? '#ffffff' : 'transparent',
-      color: isActive ? '#000000' : 'var(--text-muted)',
-      border: isActive ? '1px solid #ffffff' : '1px solid var(--border-glass)',
+      background: isActive ? 'var(--accent-primary)' : 'var(--bg-surface)',
+      color: isActive ? 'var(--accent-fg)' : 'var(--text-muted)',
+      border: isActive ? '1px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
+      fontWeight: isActive ? 700 : 500,
     },
     active: {
       background: 'var(--status-active-bg)',
       color: 'var(--status-active-text)',
-      border: '1px solid rgba(255, 255, 255, 0.2)',
+      border: '1px solid rgba(245, 158, 11, 0.3)',
+      fontWeight: 600,
     },
     archived: {
       background: 'var(--status-archived-bg)',
       color: 'var(--status-archived-text)',
-      border: '1px solid rgba(113, 118, 123, 0.3)',
+      border: '1px solid var(--border-subtle)',
     },
   };
 
@@ -42,10 +44,11 @@ export const Badge: React.FC<BadgeProps> = ({
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        padding: '3px 10px',
-        borderRadius: 'var(--radius-full)',
-        fontSize: '0.78rem',
-        fontWeight: 500,
+        padding: '3px 9px',
+        borderRadius: 'var(--radius-xs)',
+        fontSize: '0.75rem',
+        fontFamily: 'var(--font-mono)',
+        letterSpacing: '0.02em',
         cursor: onClick ? 'pointer' : 'default',
         transition: 'all var(--transition-fast)',
         userSelect: 'none',

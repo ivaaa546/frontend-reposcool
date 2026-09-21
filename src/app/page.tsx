@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { SearchX, X, Layers } from 'lucide-react';
 import { Navbar } from '../components/public/Navbar';
 import { Footer } from '../components/public/Footer';
 import { SearchBar } from '../components/public/SearchBar';
@@ -77,31 +77,51 @@ export default function HomePage() {
       <Navbar />
 
       <main className={styles.main}>
-        {/* Header Hero compacto y elegante */}
+        {/* Hero Section Editorial */}
         <section className={styles.heroSection}>
-          <h1 className={styles.heroTitle}>
-            Descubre proyectos y <br />
-            <span className={styles.heroHighlight}>herramientas geniales</span>
-          </h1>
+          <div className={styles.heroHeader}>
+            <div className={styles.heroContent}>
+              <h1 className={styles.heroTitle}>
+                Descubre proyectos y <br />
+                <span className={styles.heroHighlight}>herramientas geniales</span>
+              </h1>
+              <p className={styles.heroSubtitle}>
+                Una colección cuidadosamente seleccionada de repositorios, aplicaciones web y recursos para desarrolladores y creadores.
+              </p>
+            </div>
 
-          <p className={styles.heroSubtitle}>
-            Una colección cuidadosamente seleccionada de repositorios, aplicaciones web y recursos para desarrolladores y creadores.
-          </p>
+            <div className={styles.heroDocket}>
+              <div className={styles.heroDocketItem}>
+                <span className={styles.heroDocketLabel}>Archivo</span>
+                <span className={`${styles.heroDocketValue} tabular-nums`}>{posts.length} piezas</span>
+              </div>
+              <div className={styles.heroDocketDivider} />
+              <div className={styles.heroDocketItem}>
+                <span className={styles.heroDocketLabel}>Categorías</span>
+                <span className={`${styles.heroDocketValue} tabular-nums`}>{categories.length} temas</span>
+              </div>
+            </div>
+          </div>
 
           <div className={styles.searchContainer}>
-            <SearchBar key={searchResetKey} value={search} onChange={setSearch} placeholder="Buscar por nombre, autor, tecnología..." />
+            <SearchBar
+              key={searchResetKey}
+              value={search}
+              onChange={setSearch}
+              placeholder="Buscar por proyecto, descripción, autor o tecnología..."
+            />
           </div>
         </section>
 
-        {/* Sección de Filtros y Colección */}
+        {/* Catálogo y Filtros */}
         <section className={styles.catalog}>
           <div className={styles.catalogHeader}>
-            <div className={styles.filterTitle}>
-              <SlidersHorizontal size={16} />
-              <span>Filtrar colección</span>
+            <div className={styles.catalogLabel}>
+              <Layers size={15} color="var(--accent-primary)" />
+              <span>Colección curada</span>
             </div>
-            <span className={styles.resultLabel}>
-              {loading ? 'Actualizando...' : `${posts.length} ${posts.length === 1 ? 'resultado' : 'resultados'}`}
+            <span className={`${styles.resultLabel} tabular-nums`}>
+              {loading ? 'Actualizando...' : `${posts.length} ${posts.length === 1 ? 'resultado disponible' : 'resultados disponibles'}`}
             </span>
           </div>
 
@@ -118,24 +138,38 @@ export default function HomePage() {
 
           {hasFilters && (
             <div className={styles.activeFilters}>
-              {search && <span className="x-pill active">“{search}”</span>}
-              {activeCategory && <span className="x-pill active">{activeCategory.name}</span>}
-              {activeTag && <span className="x-pill active">#{activeTag.name}</span>}
+              {search && (
+                <span className={styles.activeFilterChip}>
+                  Búsqueda: “{search}”
+                </span>
+              )}
+              {activeCategory && (
+                <span className={styles.activeFilterChip}>
+                  Categoría: {activeCategory.name}
+                </span>
+              )}
+              {activeTag && (
+                <span className={styles.activeFilterChip}>
+                  #{activeTag.name}
+                </span>
+              )}
               <button type="button" className={styles.clearButton} onClick={clearFilters}>
-                <X size={14} /> Limpiar filtros
+                <X size={13} />
+                <span>Restablecer filtros</span>
               </button>
             </div>
           )}
 
-          {/* Grid de Publicaciones */}
+          {/* Cuadrícula de Proyectos */}
           {loading ? (
             <div className={styles.grid}>
               {[1, 2, 3, 4, 5, 6].map((item) => (
                 <div className={styles.skeletonCard} key={item}>
-                  <Skeleton height="150px" borderRadius="12px" />
-                  <Skeleton width="35%" height="12px" />
-                  <Skeleton width="80%" height="22px" />
-                  <Skeleton width="100%" height="14px" />
+                  <Skeleton height="160px" borderRadius="10px" />
+                  <Skeleton width="40%" height="14px" />
+                  <Skeleton width="85%" height="24px" />
+                  <Skeleton width="100%" height="16px" />
+                  <Skeleton width="90%" height="16px" />
                 </div>
               ))}
             </div>
@@ -147,12 +181,16 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="empty-state">
-              <span className="empty-state__icon"><SearchX size={26} /></span>
+              <span className="empty-state__icon">
+                <SearchX size={26} />
+              </span>
               <h3 className="empty-state__title">No se encontraron proyectos</h3>
-              <p className="empty-state__copy">Prueba buscando con otros términos o limpia los filtros seleccionados.</p>
+              <p className="empty-state__copy">
+                No hay publicaciones que coincidan con los criterios seleccionados. Prueba con otros términos o restablece los filtros.
+              </p>
               {hasFilters && (
-                <button type="button" className="results-bar__clear" onClick={clearFilters}>
-                  Limpiar filtros
+                <button type="button" className={styles.clearButton} onClick={clearFilters} style={{ marginTop: '8px' }}>
+                  Restablecer todos los filtros
                 </button>
               )}
             </div>

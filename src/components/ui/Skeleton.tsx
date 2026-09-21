@@ -15,12 +15,12 @@ export const Skeleton: React.FC<SkeletonProps> = ({
 }) => {
   return (
     <div
-      className="animate-pulse-glow"
       style={{
         width,
         height,
         borderRadius,
-        background: 'rgba(255, 255, 255, 0.08)',
+        background: 'var(--bg-elevated)',
+        opacity: 0.6,
         ...style,
       }}
     />

@@ -37,7 +37,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         style={{
           display: 'flex',
           minHeight: '100vh',
-          background: '#000000',
+          background: 'var(--bg-canvas)',
           alignItems: 'center',
           justifyContent: 'center',
         }}
@@ -47,8 +47,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             width: '28px',
             height: '28px',
             borderRadius: '50%',
-            border: '2px solid #2f3336',
-            borderTopColor: '#1d9bf0',
+            border: '2px solid var(--border-subtle)',
+            borderTopColor: 'var(--accent-primary)',
             animation: 'spin 0.7s linear infinite',
           }}
         />
@@ -57,7 +57,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#000000' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-canvas)' }}>
       <AdminSidebar />
       <main style={{ flexGrow: 1, padding: '32px', overflowX: 'hidden' }}>
         {children}

@@ -45,7 +45,7 @@ export const MetadataImporter: React.FC<MetadataImporterProps> = ({
       if (onDescriptionChange && text) {
         onDescriptionChange(text);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error extrayendo metadatos:', err);
       setError('No se pudieron extraer datos automáticos de la URL. Puedes ingresar la información manualmente.');
       setShowComparator(true);
@@ -67,7 +67,7 @@ export const MetadataImporter: React.FC<MetadataImporterProps> = ({
           onDescriptionChange(res.paraphrasedText);
         }
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error parafraseando con IA:', err);
     } finally {
       setParaphrasing(false);
@@ -104,14 +104,14 @@ export const MetadataImporter: React.FC<MetadataImporterProps> = ({
       style={{
         padding: '24px',
         marginBottom: '24px',
-        border: '1px solid var(--border-glass-glow)',
-        background: 'rgba(99, 102, 241, 0.04)',
+        border: '1px solid var(--border-medium)',
+        background: 'var(--bg-surface)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Sparkles size={18} color="#818cf8" />
-          <h4 style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-main)' }}>
+          <Sparkles size={18} color="var(--accent-primary)" />
+          <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)' }}>
             Importador Inteligente (X/Twitter, Reddit o Web)
           </h4>
         </div>
@@ -121,28 +121,29 @@ export const MetadataImporter: React.FC<MetadataImporterProps> = ({
             type="button"
             onClick={() => setShowComparator(true)}
             style={{
-              fontSize: '0.75rem',
-              color: '#818cf8',
+              fontSize: '0.78rem',
+              color: 'var(--accent-primary)',
               background: 'transparent',
               border: 'none',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
-              gap: '4px',
+              gap: '5px',
+              fontFamily: 'var(--font-mono)',
             }}
           >
-            <FileText size={12} />
+            <FileText size={13} />
             <span>Abrir comparador Antes vs Después</span>
           </button>
         )}
       </div>
 
-      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
+      <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', marginBottom: '16px' }}>
         Extrae la fuente, la imagen previa y el texto completo sin truncar para optimizarlo con IA.
       </p>
 
       {/* Barra de extracción de URL */}
-      <form onSubmit={handleFetch} style={{ display: 'flex', gap: '8px' }}>
+      <form onSubmit={handleFetch} style={{ display: 'flex', gap: '10px' }}>
         <div style={{ flexGrow: 1 }}>
           <Input
             placeholder="https://x.com/... o https://reddit.com/r/..."
@@ -157,7 +158,7 @@ export const MetadataImporter: React.FC<MetadataImporterProps> = ({
       </form>
 
       {error && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: '#fbbf24', marginTop: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.84rem', color: 'var(--accent-secondary)', marginTop: '12px', fontFamily: 'var(--font-mono)' }}>
           <AlertCircle size={15} />
           <span>{error}</span>
         </div>
@@ -169,61 +170,39 @@ export const MetadataImporter: React.FC<MetadataImporterProps> = ({
           style={{
             marginTop: '20px',
             paddingTop: '20px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+            borderTop: '1px solid var(--border-subtle)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '12px',
+            gap: '14px',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Sparkles size={15} color="#38bdf8" /> Comparativa de Descripción: Antes vs Después
+            <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Sparkles size={15} color="var(--accent-primary)" /> Comparativa de Descripción: Antes vs Después
             </span>
             <div style={{ display: 'flex', gap: '8px' }}>
-              <button
+              <Button
                 type="button"
+                size="sm"
                 onClick={handleParaphrase}
                 disabled={paraphrasing || (!originalText.trim() && !afterText.trim())}
-                style={{
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  color: '#000000',
-                  background: 'var(--accent-gradient)',
-                  border: 'none',
-                  padding: '6px 14px',
-                  borderRadius: 'var(--radius-full)',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  opacity: (!originalText.trim() && !afterText.trim()) ? 0.5 : 1,
-                }}
+                isLoading={paraphrasing}
               >
-                <Sparkles size={13} color="#000000" />
-                <span style={{ color: '#000000' }}>{paraphrasing ? 'Parafraseando...' : 'Parafrasear con IA'}</span>
-              </button>
+                <Sparkles size={13} />
+                <span>Parafrasear con IA</span>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={handleResetOriginal}
                 disabled={!originalText}
                 title="Restaurar al texto del Antes"
-                style={{
-                  fontSize: '0.75rem',
-                  color: 'var(--text-muted)',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid var(--border-glass)',
-                  padding: '5px 10px',
-                  borderRadius: 'var(--radius-sm)',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                }}
               >
-                <RotateCcw size={12} />
+                <RotateCcw size={13} />
                 <span>Copiar Antes a Después</span>
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -234,38 +213,38 @@ export const MetadataImporter: React.FC<MetadataImporterProps> = ({
               gap: '16px',
             }}
           >
-            {/* Columna ANTES: Texto original extraído o pegado */}
+            {/* Columna ANTES */}
             <div
               style={{
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '8px',
                 padding: '14px',
-                borderRadius: 'var(--radius-md)',
-                background: '#090d16',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderRadius: 'var(--radius-sm)',
+                background: 'var(--bg-canvas)',
+                border: '1px solid var(--border-subtle)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#94a3b8' }}>
-                  ANTES (Texto Original Extraído / Pegado)
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-dim)', fontFamily: 'var(--font-mono)' }}>
+                  ANTES (Texto Original Extraído)
                 </span>
-                <span style={{ fontSize: '0.7rem', color: '#64748b' }}>Referencia</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-dim)', fontFamily: 'var(--font-mono)' }}>Referencia</span>
               </div>
               <textarea
                 rows={6}
                 value={originalText}
                 onChange={(e) => handleOriginalTextChange(e.target.value)}
-                placeholder="Pega o extrae aquí el texto completo del post original de X o Reddit..."
+                placeholder="Pega o extrae aquí el texto del post original..."
                 style={{
                   width: '100%',
                   padding: '10px',
-                  borderRadius: 'var(--radius-sm)',
-                  background: 'rgba(0, 0, 0, 0.4)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
-                  color: '#cbd5e1',
-                  fontSize: '0.85rem',
-                  lineHeight: '1.45',
+                  borderRadius: 'var(--radius-xs)',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  color: 'var(--text-main)',
+                  fontSize: '0.86rem',
+                  lineHeight: '1.5',
                   outline: 'none',
                   fontFamily: 'var(--font-sans)',
                   resize: 'vertical',
@@ -273,38 +252,38 @@ export const MetadataImporter: React.FC<MetadataImporterProps> = ({
               />
             </div>
 
-            {/* Columna DESPUÉS: Descripción editable para la publicación */}
+            {/* Columna DESPUÉS */}
             <div
               style={{
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '8px',
                 padding: '14px',
-                borderRadius: 'var(--radius-md)',
-                background: 'rgba(56, 189, 248, 0.03)',
-                border: '1px solid rgba(56, 189, 248, 0.25)',
+                borderRadius: 'var(--radius-sm)',
+                background: 'var(--bg-canvas)',
+                border: '1px solid var(--accent-subtle)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#38bdf8', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <CheckCircle2 size={13} color="#38bdf8" /> DESPUÉS (Descripción Final Parafraseada)
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--accent-secondary)', display: 'flex', alignItems: 'center', gap: '4px', fontFamily: 'var(--font-mono)' }}>
+                  <CheckCircle2 size={13} color="var(--accent-primary)" /> DESPUÉS (Descripción Final)
                 </span>
-                <span style={{ fontSize: '0.7rem', color: '#38bdf8' }}>Editable para la publicación</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)' }}>Editable</span>
               </div>
               <textarea
                 rows={6}
                 value={afterText}
                 onChange={(e) => handleAfterTextChange(e.target.value)}
-                placeholder="Descripción sintetizada por la IA que se guardará en la publicación..."
+                placeholder="Descripción sintetizada por la IA que se guardará..."
                 style={{
                   width: '100%',
                   padding: '10px',
-                  borderRadius: 'var(--radius-sm)',
-                  background: '#0a0a0a',
-                  border: '1px solid rgba(56, 189, 248, 0.2)',
+                  borderRadius: 'var(--radius-xs)',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
                   color: 'var(--text-main)',
-                  fontSize: '0.88rem',
-                  lineHeight: '1.45',
+                  fontSize: '0.86rem',
+                  lineHeight: '1.5',
                   outline: 'none',
                   fontFamily: 'var(--font-sans)',
                   resize: 'vertical',

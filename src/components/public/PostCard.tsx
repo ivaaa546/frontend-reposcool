@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Post } from '../../types';
-import { ExternalLink, Share2, Globe, User, Eye, Calendar } from 'lucide-react';
+import { ExternalLink, Share2, Globe, User, Eye, Calendar, ArrowUpRight } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Modal } from '../ui/Modal';
 import { ShareModal } from './ShareModal';
@@ -24,26 +24,46 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
   return (
     <>
       <article className="post-card">
-        {/* Imagen */}
+        {/* Imagen enmarcada */}
         {displayImage && (
           <div
-            className="post-card__image"
-            style={{ backgroundImage: `url(${displayImage})`, cursor: 'pointer' }}
+            className="post-card__image-wrap"
             onClick={() => setIsDetailModalOpen(true)}
-          />
+            style={{ cursor: 'pointer' }}
+          >
+            <div
+              className="post-card__image"
+              style={{ backgroundImage: `url(${displayImage})` }}
+            />
+          </div>
         )}
 
         <div className="post-card__content">
-          {/* Categorías */}
-          <div className="post-card__categories">
-            {post.categories?.map((cat) => (
-              <Badge key={cat.id} variant="primary">
-                {cat.name}
-              </Badge>
-            ))}
+          {/* Header con Categorías e idioma */}
+          <div className="post-card__header-meta">
+            <div className="post-card__categories">
+              {post.categories?.map((cat) => (
+                <Badge key={cat.id} variant="primary">
+                  {cat.name}
+                </Badge>
+              ))}
+            </div>
+            {post.language && (
+              <span
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.72rem',
+                  color: 'var(--text-dim)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                }}
+              >
+                {post.language}
+              </span>
+            )}
           </div>
 
-          {/* Título */}
+          {/* Título del Proyecto */}
           <h3
             className="post-card__title"
             style={{ cursor: 'pointer' }}
@@ -53,61 +73,60 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
           </h3>
 
           {/* Descripción acotada */}
-          <div style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <p className="post-card__description" style={{ color: '#d7d7d7', whiteSpace: 'pre-line' }}>
-              {post.description}
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setIsDetailModalOpen(true)}
-              style={{
-                alignSelf: 'flex-start',
-                background: 'none',
-                border: 'none',
-                color: '#ffffff',
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                padding: '2px 0',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                opacity: 0.9,
-                transition: 'opacity var(--transition-fast)',
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.opacity = '1'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.opacity = '0.9'; }}
-            >
-              <Eye size={13} color="#ffffff" />
-              <span>Ver más información</span>
-            </button>
-          </div>
+          <p className="post-card__description">
+            {post.description}
+          </p>
 
           {/* Tags */}
           {post.tags && post.tags.length > 0 && (
-            <div className="post-card__tags" style={{ marginTop: '4px' }}>
-              {post.tags.slice(0, 4).map((tag) => (
-                <span key={tag.id} className="x-pill" style={{ padding: '4px 10px', fontSize: '0.76rem', color: '#bdbdbd', borderColor: 'rgba(255,255,255,0.16)', background: 'rgba(255,255,255,0.05)' }}>
+            <div className="post-card__tags">
+              {post.tags.slice(0, 3).map((tag) => (
+                <span
+                  key={tag.id}
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.72rem',
+                    color: 'var(--text-dim)',
+                    background: 'var(--bg-elevated)',
+                    border: '1px solid var(--border-subtle)',
+                    padding: '2px 8px',
+                    borderRadius: 'var(--radius-xs)',
+                  }}
+                >
                   #{tag.name}
                 </span>
               ))}
             </div>
           )}
 
-          {/* Metadatos */}
+          {/* Metadatos inferiores */}
           <div className="post-card__meta">
             <div className="post-card__meta-item">
-              <User size={13} />
+              <User size={13} color="var(--text-dim)" />
               <span>{post.author}</span>
             </div>
-            <div className="post-card__meta-item">
-              <Globe size={13} />
-              <span style={{ textTransform: 'uppercase' }}>{post.language}</span>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsDetailModalOpen(true)}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--accent-primary)',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontSize: '0.76rem',
+                fontFamily: 'var(--font-mono)',
+                padding: '2px 0',
+              }}
+            >
+              <Eye size={12} />
+              <span>Detalles</span>
+            </button>
           </div>
 
-          {/* Acciones */}
+          {/* Acciones principales */}
           <div className="post-card__actions">
             <a
               href={post.url}
@@ -116,7 +135,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
               className="post-card__primary"
             >
               <span>Abrir Proyecto</span>
-              <ExternalLink size={13} />
+              <ArrowUpRight size={14} />
             </a>
 
             {post.sourceUrl && (
@@ -124,12 +143,11 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
                 href={post.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="post-card__share"
-                style={{ textDecoration: 'none', color: '#a0a0a0', fontSize: '0.78rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                className="post-card__secondary"
                 title="Ver fuente original (X, Reddit, etc.)"
+                aria-label="Ver fuente original"
               >
-                <span>Fuente</span>
-                <ExternalLink size={12} />
+                <Globe size={14} />
               </a>
             )}
 
@@ -137,9 +155,10 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
               type="button"
               onClick={() => setIsShareOpen(true)}
               className="post-card__share"
-              title="Compartir"
+              title="Compartir publicación"
+              aria-label="Compartir publicación"
             >
-              <Share2 size={15} />
+              <Share2 size={14} />
             </button>
           </div>
         </div>
@@ -156,12 +175,12 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
             <div
               style={{
                 width: '100%',
-                height: '220px',
+                height: '240px',
                 backgroundImage: `url(${displayImage})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
                 borderRadius: 'var(--radius-md)',
-                border: '1px solid #2f3336',
+                border: '1px solid var(--border-subtle)',
               }}
             />
           )}
@@ -169,20 +188,21 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
           {/* Categorías y Tags */}
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
             {post.categories?.map((cat) => (
-              <Badge key={cat.id} variant="primary">
+              <Badge key={cat.id} variant="active">
                 {cat.name}
               </Badge>
             ))}
             {post.tags?.map((tag) => (
               <span
                 key={tag.id}
-                className="x-pill"
                 style={{
-                  padding: '4px 10px',
-                  fontSize: '0.78rem',
-                  color: '#e7e9ea',
-                  borderColor: 'rgba(255,255,255,0.2)',
-                  background: 'rgba(255,255,255,0.06)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-muted)',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border-subtle)',
+                  padding: '3px 9px',
+                  borderRadius: 'var(--radius-xs)',
                 }}
               >
                 #{tag.name}
@@ -191,7 +211,7 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
           </div>
 
           {/* Descripción Completa */}
-          <div style={{ fontSize: '0.98rem', lineHeight: 1.7, color: '#e7e9ea' }}>
+          <div style={{ fontSize: '0.96rem', lineHeight: 1.7, color: 'var(--text-main)' }}>
             {post.description.split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => (
               <p key={index} style={{ margin: index === 0 ? 0 : '1em 0 0' }}>
                 {paragraph.trim()}
@@ -203,51 +223,40 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
           <div
             style={{
               display: 'flex',
-              gap: '16px',
+              gap: '20px',
               flexWrap: 'wrap',
-              fontSize: '0.85rem',
+              fontSize: '0.82rem',
               color: 'var(--text-muted)',
+              fontFamily: 'var(--font-mono)',
               paddingTop: '16px',
-              borderTop: '1px solid #2f3336',
+              borderTop: '1px solid var(--border-subtle)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <User size={15} />
-              <span>Autor: <strong style={{ color: '#ffffff' }}>{post.author}</strong></span>
+              <User size={14} color="var(--accent-primary)" />
+              <span>Autor: <strong style={{ color: 'var(--text-main)' }}>{post.author}</strong></span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Globe size={15} />
-              <span>Idioma: <strong style={{ color: '#ffffff', textTransform: 'uppercase' }}>{post.language}</strong></span>
+              <Globe size={14} color="var(--accent-primary)" />
+              <span>Idioma: <strong style={{ color: 'var(--text-main)', textTransform: 'uppercase' }}>{post.language}</strong></span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Calendar size={15} />
-              <span>Fecha: <strong style={{ color: '#ffffff' }}>{new Date(post.createdAt).toLocaleDateString()}</strong></span>
+              <Calendar size={14} color="var(--accent-primary)" />
+              <span>Fecha: <strong style={{ color: 'var(--text-main)' }}>{new Date(post.createdAt).toLocaleDateString()}</strong></span>
             </div>
           </div>
 
-          {/* Botones de acción */}
-          <div style={{ display: 'flex', gap: '12px', marginTop: '8px', flexWrap: 'wrap' }}>
+          {/* Botones de acción del Modal */}
+          <div style={{ display: 'flex', gap: '10px', marginTop: '6px', flexWrap: 'wrap' }}>
             <a
               href={post.url}
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                flexGrow: 1,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                padding: '12px 20px',
-                borderRadius: 'var(--radius-full)',
-                background: '#ffffff',
-                color: '#000000',
-                fontWeight: 800,
-                fontSize: '0.92rem',
-                textDecoration: 'none',
-              }}
+              className="post-card__primary"
+              style={{ flexGrow: 1, padding: '11px 18px' }}
             >
               <span>Ir al Proyecto</span>
-              <ExternalLink size={16} />
+              <ArrowUpRight size={16} />
             </a>
 
             {post.sourceUrl && (
@@ -255,23 +264,11 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
                 href={post.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                  padding: '12px 18px',
-                  borderRadius: 'var(--radius-full)',
-                  background: 'rgba(255,255,255,0.08)',
-                  border: '1px solid #2f3336',
-                  color: '#e7e9ea',
-                  fontWeight: 600,
-                  fontSize: '0.88rem',
-                  textDecoration: 'none',
-                }}
+                className="post-card__secondary"
+                style={{ padding: '11px 16px', gap: '6px', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
               >
-                <span>Ver Fuente</span>
-                <ExternalLink size={14} />
+                <span>Fuente</span>
+                <ExternalLink size={13} />
               </a>
             )}
 
@@ -281,22 +278,28 @@ export const PostCard: React.FC<PostCardProps> = ({ post }) => {
                 setIsDetailModalOpen(false);
                 setIsShareOpen(true);
               }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '12px 18px',
-                borderRadius: 'var(--radius-full)',
-                background: 'transparent',
-                border: '1px solid #2f3336',
-                color: '#e7e9ea',
-                cursor: 'pointer',
-                fontWeight: 600,
-                fontSize: '0.9rem',
-              }}
+              className="post-card__secondary"
+              style={{ padding: '11px 16px' }}
+              title="Compartir"
             >
               <Share2 size={16} />
             </button>
+          </div>
+
+          {/* Enlace a ficha permanente */}
+          <div style={{ textAlign: 'center', marginTop: '4px' }}>
+            <Link
+              href={`/p/${post.slug}`}
+              style={{
+                color: 'var(--text-dim)',
+                fontSize: '0.78rem',
+                fontFamily: 'var(--font-mono)',
+                textDecoration: 'underline',
+                textUnderlineOffset: '3px',
+              }}
+            >
+              Ver página dedicada del proyecto →
+            </Link>
           </div>
         </div>
       </Modal>

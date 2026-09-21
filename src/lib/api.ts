@@ -4,7 +4,10 @@ const getApiBaseUrl = () => {
   if (typeof window !== 'undefined') {
     return '/api/v1';
   }
-  const rawUrl = process.env.BACKEND_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+  const rawUrl =
+    process.env.BACKEND_INTERNAL_URL ||
+    (process.env.NEXT_PUBLIC_API_URL?.startsWith('http') ? process.env.NEXT_PUBLIC_API_URL : null) ||
+    'http://localhost:3000';
   const cleanUrl = rawUrl.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
   return `${cleanUrl}/api/v1`;
 };

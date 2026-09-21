@@ -1,6 +1,5 @@
 import React from 'react';
 import { Category, Tag } from '../../types';
-import { Badge } from '../ui/Badge';
 
 interface FilterBarProps {
   categories: Category[];
@@ -22,36 +21,45 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   return (
     <div className="filter-shell">
       <div className="filter-shell__section">
-        <span className="filter-shell__label">Categorías</span>
         <div className="filter-shell__row">
-          <Badge isActive={!selectedCategory} onClick={() => onSelectCategory(undefined)}>
-            Todas
-          </Badge>
+          <button
+            type="button"
+            className={`specimen-pill ${!selectedCategory ? 'active' : ''}`}
+            onClick={() => onSelectCategory(undefined)}
+          >
+            <span>Todos los proyectos</span>
+          </button>
           {categories.map((cat) => (
-            <Badge
+            <button
               key={cat.id}
-              isActive={selectedCategory === cat.slug}
+              type="button"
+              className={`specimen-pill ${selectedCategory === cat.slug ? 'active' : ''}`}
               onClick={() => onSelectCategory(selectedCategory === cat.slug ? undefined : cat.slug)}
             >
-              {cat.name}
-            </Badge>
+              <span>{cat.name}</span>
+            </button>
           ))}
         </div>
       </div>
 
       {tags.length > 0 && (
-        <div className="filter-shell__section">
-          <span className="filter-shell__label">Etiquetas</span>
+        <div className="filter-shell__section" style={{ marginTop: '2px' }}>
           <div className="filter-shell__row">
             {tags.map((tag) => (
-              <Badge
+              <button
                 key={tag.id}
-                variant="primary"
-                isActive={selectedTag === tag.slug}
+                type="button"
+                className={`specimen-pill ${selectedTag === tag.slug ? 'active' : ''}`}
+                style={{
+                  padding: '4px 10px',
+                  fontSize: '0.78rem',
+                  fontFamily: 'var(--font-mono)',
+                  borderRadius: 'var(--radius-xs)',
+                }}
                 onClick={() => onSelectTag(selectedTag === tag.slug ? undefined : tag.slug)}
               >
                 #{tag.name}
-              </Badge>
+              </button>
             ))}
           </div>
         </div>

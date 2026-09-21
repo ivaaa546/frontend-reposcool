@@ -27,16 +27,16 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Compartir publicación">
+    <Modal isOpen={isOpen} onClose={onClose} title="Compartir proyecto">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-          Copia el enlace público para compartir <strong>{postTitle}</strong>:
+        <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+          Copia el enlace permanente para compartir <strong style={{ color: 'var(--text-main)' }}>{postTitle}</strong>:
         </p>
 
         <div style={{ display: 'flex', gap: '8px' }}>
           <Input value={shareUrl} readOnly />
           <Button onClick={handleCopy} variant={copied ? 'secondary' : 'primary'}>
-            {copied ? <Check size={16} /> : <Copy size={16} />}
+            {copied ? <Check size={16} color="var(--accent-primary)" /> : <Copy size={16} />}
             <span>{copied ? 'Copiado' : 'Copiar'}</span>
           </Button>
         </div>

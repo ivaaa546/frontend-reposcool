@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { api } from '../../../lib/api';
 import { Category, Tag } from '../../../types';
 import { Button } from '../../../components/ui/Button';
@@ -22,7 +22,7 @@ export default function CategoriesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadTaxonomies = async () => {
+  const loadTaxonomies = useCallback(async () => {
     setLoading(true);
     try {
       const [catRes, tagRes] = await Promise.all([
@@ -31,17 +31,42 @@ export default function CategoriesPage() {
       ]);
       setCategories(catRes.categories || []);
       setTags(tagRes.tags || []);
-    } catch (err: any) {
-      if (!err?.message?.includes('Acceso no autorizado') && !err?.message?.includes('401')) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : '';
+      if (!message.includes('Acceso no autorizado') && !message.includes('401')) {
         console.error('Error cargando taxonomías:', err);
       }
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadTaxonomies();
+    let cancelled = false;
+    async function init() {
+      setLoading(true);
+      try {
+        const [catRes, tagRes] = await Promise.all([
+          api.getCategories().catch(() => ({ categories: [] })),
+          api.getTags().catch(() => ({ tags: [] })),
+        ]);
+        if (!cancelled) {
+          setCategories(catRes.categories || []);
+          setTags(tagRes.tags || []);
+        }
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : '';
+        if (!message.includes('Acceso no autorizado') && !message.includes('401')) {
+          console.error('Error cargando taxonomías:', err);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    init();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleOpenModal = (type: 'category' | 'tag', item?: { id: string; name: string }) => {
@@ -80,9 +105,10 @@ export default function CategoriesPage() {
       }
       setModalOpen(false);
       await loadTaxonomies();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error guardando taxonomía:', err);
-      setError(err.message || 'Error al guardar.');
+      const message = err instanceof Error ? err.message : 'Error al guardar.';
+      setError(message);
     } finally {
       setSaving(false);
     }
@@ -104,61 +130,70 @@ export default function CategoriesPage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-      <div>
-        <h1 style={{ fontSize: '1.8rem', fontWeight: 800 }}>Gestión de Categorías y Etiquetas</h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          Crea, edita o elimina las taxonomías de clasificación para las publicaciones.
-        </p>
+    <div className="admin-content">
+      <div className="admin-heading">
+        <div>
+          <span className="sectionIndex">ADMIN / TAXONOMÍAS</span>
+          <h1>Categorías y Etiquetas</h1>
+          <p>
+            Crea, edita o elimina las taxonomías de clasificación para las publicaciones.
+          </p>
+        </div>
       </div>
 
       {loading ? (
         <Skeleton height="300px" borderRadius="var(--radius-lg)" />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '24px' }}>
           {/* Columna Categorías */}
           <div className="glass-panel" style={{ padding: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Folder size={20} color="#818cf8" />
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Categorías</h3>
+                <Folder size={18} color="var(--accent-primary)" />
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Categorías</h3>
               </div>
               <Button size="sm" variant="primary" onClick={() => handleOpenModal('category')}>
-                <Plus size={16} />
+                <Plus size={15} />
                 <span>Nueva</span>
               </Button>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {categories.map((cat) => (
-                <div
-                  key={cat.id}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '10px 14px',
-                    borderRadius: 'var(--radius-md)',
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid var(--border-glass)',
-                  }}
-                >
-                  <div>
-                    <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{cat.name}</span>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-dim)', marginLeft: '8px' }}>
-                      /{cat.slug}
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', gap: '4px' }}>
-                    <Button variant="glass" size="sm" onClick={() => handleOpenModal('category', cat)}>
-                      <Edit2 size={14} />
-                    </Button>
-                    <Button variant="danger" size="sm" onClick={() => handleDelete('category', cat.id)}>
-                      <Trash2 size={14} />
-                    </Button>
-                  </div>
+              {categories.length === 0 ? (
+                <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-dim)', fontSize: '0.88rem' }}>
+                  No hay categorías registradas.
                 </div>
-              ))}
+              ) : (
+                categories.map((cat) => (
+                  <div
+                    key={cat.id}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '10px 14px',
+                      borderRadius: 'var(--radius-sm)',
+                      background: 'var(--bg-elevated)',
+                      border: '1px solid var(--border-subtle)',
+                    }}
+                  >
+                    <div>
+                      <span style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '0.9rem' }}>{cat.name}</span>
+                      <span style={{ fontSize: '0.74rem', color: 'var(--text-dim)', fontFamily: 'var(--font-mono)', marginLeft: '8px' }}>
+                        /{cat.slug}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '4px' }}>
+                      <Button variant="ghost" size="sm" onClick={() => handleOpenModal('category', cat)}>
+                        <Edit2 size={13} />
+                      </Button>
+                      <Button variant="danger" size="sm" onClick={() => handleDelete('category', cat.id)}>
+                        <Trash2 size={13} />
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 
@@ -166,45 +201,53 @@ export default function CategoriesPage() {
           <div className="glass-panel" style={{ padding: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Tags size={20} color="#a855f7" />
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Etiquetas</h3>
+                <Tags size={18} color="var(--accent-primary)" />
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 700 }}>Etiquetas</h3>
               </div>
               <Button size="sm" variant="primary" onClick={() => handleOpenModal('tag')}>
-                <Plus size={16} />
+                <Plus size={15} />
                 <span>Nueva</span>
               </Button>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {tags.map((tag) => (
-                <div
-                  key={tag.id}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '10px 14px',
-                    borderRadius: 'var(--radius-md)',
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid var(--border-glass)',
-                  }}
-                >
-                  <div>
-                    <span style={{ fontWeight: 600, color: '#818cf8' }}>#{tag.name}</span>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-dim)', marginLeft: '8px' }}>
-                      /{tag.slug}
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', gap: '4px' }}>
-                    <Button variant="glass" size="sm" onClick={() => handleOpenModal('tag', tag)}>
-                      <Edit2 size={14} />
-                    </Button>
-                    <Button variant="danger" size="sm" onClick={() => handleDelete('tag', tag.id)}>
-                      <Trash2 size={14} />
-                    </Button>
-                  </div>
+              {tags.length === 0 ? (
+                <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-dim)', fontSize: '0.88rem' }}>
+                  No hay etiquetas registradas.
                 </div>
-              ))}
+              ) : (
+                tags.map((tag) => (
+                  <div
+                    key={tag.id}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '10px 14px',
+                      borderRadius: 'var(--radius-sm)',
+                      background: 'var(--bg-elevated)',
+                      border: '1px solid var(--border-subtle)',
+                    }}
+                  >
+                    <div>
+                      <span style={{ fontWeight: 600, color: 'var(--accent-secondary)', fontSize: '0.88rem', fontFamily: 'var(--font-mono)' }}>
+                        #{tag.name}
+                      </span>
+                      <span style={{ fontSize: '0.74rem', color: 'var(--text-dim)', fontFamily: 'var(--font-mono)', marginLeft: '8px' }}>
+                        /{tag.slug}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '4px' }}>
+                      <Button variant="ghost" size="sm" onClick={() => handleOpenModal('tag', tag)}>
+                        <Edit2 size={13} />
+                      </Button>
+                      <Button variant="danger" size="sm" onClick={() => handleDelete('tag', tag.id)}>
+                        <Trash2 size={13} />
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>
@@ -218,7 +261,7 @@ export default function CategoriesPage() {
       >
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {error && (
-            <div style={{ color: '#ef4444', fontSize: '0.85rem' }}>{error}</div>
+            <div className="form-error">{error}</div>
           )}
 
           <Input
