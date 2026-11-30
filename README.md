@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ✨ ReposCool (Frontend) — Directorio Editorial de Software y Herramientas IA
 
-## Getting Started
+**ReposCool** es un directorio editorial y visualmente curado para descubrir proyectos de software excepcionales, herramientas de IA, repositorios y utilidades web. Diseñado bajo un enfoque donde la curaduría y la experiencia visual priman sobre el volumen.
 
-First, run the development server:
+🔗 **Repositorio Backend:** [ivaaa546/backend-reposcool](https://github.com/ivaaa546/backend-reposcool)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Características Principales
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- 🔍 **Exploración en Tiempo Real:** Búsqueda instantánea y filtrado reactivo por categorías y etiquetas técnicas.
+- 📰 **Fichas de Detalle Dedicadas (`/p/[slug]`):** Visualización rica de metadatos, contexto sintetizado, capturas y enlaces directos al código o demo original.
+- 🤖 **Panel de Curaduría Asistida por IA:** Interfaz de administración que permite enriquecer, resumir y categorizar nuevas herramientas automáticamente junto con el backend.
+- 🎨 **Sistema de Diseño Propio:** Estética editorial con CSS nativo/modular, tipografía cuidada y micro-interacciones fluidas sin dependencias pesadas de UI.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🛠️ Stack Tecnológico
 
-To learn more about Next.js, take a look at the following resources:
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **Formularios & Validación:** React Hook Form, Zod (`@hookform/resolvers`)
+- **Estilos & Iconografía:** CSS Modular / Nativo, Lucide Icons (`lucide-react`)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🚀 Instalación y Puesta en Marcha
 
-## Deploy on Vercel
+1. **Clonar el repositorio:**
+   ```bash
+   git clone https://github.com/ivaaa546/frontend-reposcool.git
+   cd frontend-reposcool
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2. **Instalar dependencias:**
+   ```bash
+   npm install
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. **Configurar variables de entorno:**
+   Copia el archivo de ejemplo y configura la URL de la API backend:
+   ```bash
+   cp .env.example .env.local
+   ```
+
+4. **Iniciar el servidor de desarrollo (puerto 3001):**
+   ```bash
+   npm run dev
+   ```
+   Abre [http://localhost:3001](http://localhost:3001) en tu navegador.
