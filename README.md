@@ -1,4 +1,4 @@
-# ✨ ReposCool (Frontend) — Directorio Editorial de Software y Herramientas IA
+#  ReposCool (Frontend) — Directorio Editorial de Software y Herramientas IA
 
 **ReposCool** es un directorio editorial y visualmente curado para descubrir proyectos de software excepcionales, herramientas de IA, repositorios y utilidades web. Diseñado bajo un enfoque donde la curaduría y la experiencia visual priman sobre el volumen.
 
